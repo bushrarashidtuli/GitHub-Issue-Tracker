@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Title & Favicon -->
+  <title>Github Issue Tracker | Home</title>
+  <link rel="shortcut icon" href="./assets/github-logo.png" type="image/x-icon">
+
+  <!-- DaisyUI & Tailwind -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+    integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+
+  <style>
+    * {
+      font-family: "Geist", sans-serif;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-900">
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="./home.html" class="flex items-center gap-2.5 shrink-0">
+        <img src="./assets/github-logo.png" alt="GitHub logo" class="w-7 h-7 object-contain">
+        <span class="font-bold text-base sm:text-lg text-slate-900">GitHub Issues Tracker</span>
+      </a>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="relative w-40 sm:w-64">
+          <i
+            class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="search-input" type="search" placeholder="Search issues..." aria-label="Search issues"
+            class="w-full pl-8 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F00FF] focus:border-transparent" />
+        </div>
+
+        <button id="new-issue-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#4F00FF] hover:bg-[#4300D9] text-white text-sm font-medium transition-colors cursor-pointer shrink-0">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span>New Issue</span>
+        </button>
+
+        <button id="logout-btn" type="button" title="Sign out"
+          class="px-2.5 py-1.5 rounded-md border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors cursor-pointer shrink-0">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+    <!-- Filter Tabs Card -->
+    <section class="bg-white rounded-lg border border-slate-200 p-3 flex items-center gap-2">
+      <button data-filter="all" type="button"
+        class="filter-tab px-5 py-1.5 rounded-md text-sm font-medium bg-[#4F00FF] text-white transition-colors cursor-pointer">
+        All
+      </button>
+      <button data-filter="open" type="button"
+        class="filter-tab px-5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+        Open
+      </button>
+      <button data-filter="closed" type="button"
+        class="filter-tab px-5 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+        Closed
+      </button>
+    </section>
+
+    <!-- Issues Container Card -->
+    <section class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+      <!-- Summary Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-purple-100 text-[#4F00FF] flex items-center justify-center">
+            <i class="fa-regular fa-circle-dot text-base"></i>
+          </div>
+          <div>
+            <h1 id="issues-count-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              0 Issues
+            </h1>
+            <p class="text-xs text-slate-500">Track and manage your project issues</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-medium text-slate-700">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Open
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+            Closed
+          </span>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading-state" class="py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
+        <span class="loading loading-spinner loading-md text-[#4F00FF]"></span>
+        <p class="text-sm">Loading issues...</p>
+      </div>
+
+      <!-- Error / Empty State -->
+      <div id="status-state" class="hidden py-16 px-6 text-center">
+        <p id="status-message" class="text-sm font-medium text-slate-600"></p>
+      </div>
+
+      <!-- Issues Grid -->
+      <div id="issues-grid" class="hidden p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Issue Details Modal -->
+  <dialog id="issue-modal" class="modal">
+    <div class="modal-box max-w-lg bg-white rounded-xl p-6 shadow-2xl border border-slate-200">
+      <div id="modal-loading" class="py-8 flex flex-col items-center justify-center gap-2 text-slate-500">
+        <span class="loading loading-spinner loading-md text-[#4F00FF]"></span>
+        <p class="text-xs">Loading issue details...</p>
+      </div>
+
+      <div id="modal-content" class="hidden space-y-4">
+        <div>
+          <h2 id="modal-title" class="text-lg font-bold text-slate-900"></h2>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500">
+            <span id="modal-status-badge" class="px-2.5 py-0.5 rounded-full font-semibold"></span>
+            <span id="modal-meta"></span>
+          </div>
+        </div>
+
+        <div id="modal-labels" class="flex flex-wrap gap-1.5"></div>
+
+        <p id="modal-description" class="text-sm text-slate-600 leading-relaxed"></p>
+
+        <div class="bg-slate-50 rounded-lg p-3.5 grid grid-cols-2 gap-4 border border-slate-100">
+          <div>
+            <p class="text-xs text-slate-500">Assignee:</p>
+            <p id="modal-assignee" class="text-sm font-semibold text-slate-900 mt-0.5"></p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">Priority:</p>
+            <span id="modal-priority"
+              class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase"></span>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button id="close-modal-btn" type="button"
+            class="px-5 py-2 rounded-md bg-[#4F00FF] hover:bg-[#4300D9] text-white text-sm font-medium transition-colors cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit">close</button>
+    </form>
+  </dialog>
+
+  <script src="./script/home.js"></script>
+</body>
+
+</html>
